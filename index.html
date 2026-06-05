@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Espacios de Introspección - Cronograma</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Transiciones de interfaz */
+        .transition-all {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        /* Ocultar barra de scroll de filtros en móviles pero permitir deslizamiento */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        
+        /* Estilos de impresión optimizados para PDF (Fuerza formato de tabla clásica) */
+        @media print {
+            body {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+                font-size: 12px;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-container {
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+                background: transparent !important;
+            }
+            /* Forzar comportamiento de tabla en la impresión */
+            table {
+                display: table !important;
+                border-collapse: collapse !important;
+                width: 100% !important;
+            }
+            thead {
+                display: table-header-group !important;
+            }
+            tbody {
+                display: table-row-group !important;
+            }
+            tr {
+                display: table-row !important;
+                page-break-inside: avoid !important;
+                border-bottom: 1px solid #e2e8f0 !important;
+            }
+            th, td {
+                display: table-cell !important;
+                padding: 10px 12px !important;
+                border: none !important;
+                border-bottom: 1px solid #e2e8f0 !important;
+                background: transparent !important;
+            }
+            th {
+                background-color: #f8fafc !important;
+                font-weight: bold !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            /* Ocultar etiquetas móviles al imprimir */
+            .mobile-label {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen font-sans antialiased flex flex-col justify-between">
+
+    <!-- Contenido principal -->
+    <main class="flex-grow py-4 sm:py-8 px-3 sm:px-6 lg:px-8">
+        <div class="max-w-4xl mx-auto print-container">
+            
+            
+                <!-- Cabecera del Documento -->
+                <div class="p-5 sm:p-8 border-b border-slate-100 bg-gradient-to-r from-slate-50 to-white relative">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-indigo-500/5 rounded-full blur-2xl -mr-10 -mt-10"></div>
+                    
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
+                        <div>
+                            <div class="flex flex-wrap gap-2 items-center">
+                                <span class="text-[10px] sm:text-xs font-bold text-indigo-600 tracking-wider uppercase bg-indigo-50 px-2.5 py-1 rounded-full">Cronograma Oficial</span>
+                                <span id="current-date-badge" class="text-[10px] sm:text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full flex items-center gap-1.5 border border-slate-200">
+                                    <i class="fa-regular fa-calendar-days text-indigo-500"></i>
+                                    <span id="current-date-text">Cargando fecha...</span>
+                                </span>
+                            </div>
+                            <h1 id="doc-title" class="text-xl sm:text-3xl font-extrabold text-slate-900 mt-2 tracking-tight outline-none focus:ring-2 focus:ring-indigo-500 rounded px-1 transition-all" contenteditable="false">
+                                Espacios de Introspección
+                            </h1>
+                            <p id="doc-subtitle" class="text-xs sm:text-sm text-slate-500 mt-1 outline-none focus:ring-2 focus:ring-indigo-500 rounded px-1 transition-all" contenteditable="false">
+                                Programación de encuentros grupales y reflexiones personales del año.
+                            </p>
+                        </div>
+                        
+                        <!-- Estadísticas Rápidas -->
+                        <div class="no-print flex items-center gap-3 bg-slate-50/80 p-2.5 sm:p-3 rounded-xl border border-slate-100 self-start md:self-center">
+                            <div class="text-center px-2">
+                                <span id="stats-total" class="block text-base sm:text-lg font-bold text-slate-800">14</span>
+                                <span class="text-[9px] text-slate-400 font-semibold uppercase tracking-wider">Sesiones</span>
+                            </div>
+                            <div class="h-6 sm:h-8 w-px bg-slate-200"></div>
+                            <div class="text-center px-2">
+                                <span class="block text-base sm:text-lg font-bold text-indigo-600">5 <span class="text-[10px] sm:text-xs font-normal text-slate-500">min</span></span>
+                                <span class="text-[9px] text-slate-400 font-semibold uppercase tracking-wider">Duración</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Buscador y Filtros Adaptativos (Deslizables en móviles) -->
+                    <div class="no-print mt-5 sm:mt-6 flex flex-col gap-3">
+                        <div class="relative flex-grow">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs sm:text-sm"></i>
+                            <input oninput="filterTable(this.value)" type="text" placeholder="Buscar por responsable o fecha..." class="w-full pl-9 pr-4 py-2 text-xs sm:text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all shadow-sm placeholder:text-slate-400">
+                        </div>
+                        
+                        <!-- Carrusel de Filtros en móvil -->
+                        <div class="flex gap-1.5 overflow-x-auto pb-1.5 no-scrollbar snap-x">
+                            <button onclick="filterResponsable('Todos')" class="snap-start flex-shrink-0 px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">Todos</button>
+                            <button onclick="filterResponsable('P. Maicol')" class="snap-start flex-shrink-0 px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition-all">P. Maicol</button>
+                            <button onclick="filterResponsable('Pr. Frank')" class="snap-start flex-shrink-0 px-3 py-1.5 text-xs font-semibold rounded-lg bg-teal-50 text-teal-700 hover:bg-teal-100 transition-all">Pr. Frank</button>
+                            <button onclick="filterResponsable('Pr. Charlie')" class="snap-start flex-shrink-0 px-3 py-1.5 text-xs font-semibold rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 transition-all">Pr. Charlie</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabla Principal Adaptativa -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse block md:table">
+                        <thead class="hidden md:table-header-group bg-slate-50 border-b border-slate-100">
+                            <tr>
+                                <th class="py-4 px-6 text-xs font-bold text-slate-500 uppercase tracking-wider w-1/4">Fecha</th>
+                                <th class="py-4 px-6 text-xs font-bold text-slate-500 uppercase tracking-wider w-1/4">Actividad</th>
+                                <th class="py-4 px-6 text-xs font-bold text-slate-500 uppercase tracking-wider w-1/4">Responsable</th>
+                                <th class="py-4 px-6 text-xs font-bold text-slate-500 uppercase tracking-wider w-1/4">Tiempo</th>
+                            </tr>
+                        </thead>
+                        <!-- Las filas usan flex-col en móviles para simular tarjetas -->
+                        <tbody id="table-body" class="divide-y divide-slate-100 block md:table-row-group p-3 sm:p-0 bg-slate-50 sm:bg-transparent space-y-3 md:space-y-0">
+                            <!-- Filas generadas dinámicamente por JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Mensaje de Tabla Vacía -->
+                <div id="empty-state" class="hidden p-8 text-center">
+                    <i class="fa-solid fa-calendar-xmark text-slate-300 text-2xl mb-2"></i>
+                    <p class="text-xs text-slate-500">No se encontraron sesiones para este criterio.</p>
+                </div>
+            </div>
+
+            <!-- Notas del Documento -->
+            <div class="bg-white rounded-xl p-4 sm:p-5 border border-slate-100 shadow-sm mx-1 sm:mx-0">
+                <h4 class="text-[10px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                    <i class="fa-solid fa-circle-info text-indigo-500 text-xs"></i>
+                    Notas de Coordinación
+                </h4>
+                <p id="doc-notes" class="text-xs text-slate-500 leading-relaxed outline-none focus:ring-2 focus:ring-indigo-500 rounded p-1" contenteditable="false">
+                    * Todos los espacios de introspección tienen una duración sugerida de 5 minutos dedicados a la reflexión y conexión inicial del equipo. En caso de variaciones en la agenda, favor coordinar directamente con la coordinadora de la institución.
+                </p>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer (Oculto en Impresión) -->
+    <footer class="no-print py-4 sm:py-6 text-center text-[10px] sm:text-xs text-slate-400 border-t border-slate-100 mt-8 bg-white">
+        <p>© 2026 Espacios de Introspección. Diseñado con fines de productividad y orden. - I. E. Pueblo Bello</p>
+    </footer>
+
+    <!-- Lógica JavaScript -->
+    <script>
+        // Datos iniciales
+        let agendaData = [
+            { id: 1, fecha: "Lunes, 4 de May.", actividad: "Reflexión", responsable: "P. Maicol", tiempo: "5 min." },
+            { id: 2, fecha: "Miércoles, 20 de May.", actividad: "Reflexión", responsable: "Pr. Frank", tiempo: "5 min." },
+            { id: 3, fecha: "Viernes, 5 de Jun.", actividad: "Reflexión", responsable: "Pr. Charlie", tiempo: "5 min." },
+            { id: 4, fecha: "Martes, 7 de Jul.", actividad: "Reflexión", responsable: "P. Maicol", tiempo: "5 min." },
+            { id: 5, fecha: "Viernes, 24 de Jul.", actividad: "Reflexión", responsable: "Pr. Frank", tiempo: "5 min." },
+            { id: 6, fecha: "Miércoles, 5 de Ago.", actividad: "Reflexión", responsable: "Pr. Charlie", tiempo: "5 min." },
+            { id: 7, fecha: "Martes, 18 de Ago.", actividad: "Reflexión", responsable: "P. Maicol", tiempo: "5 min." },
+            { id: 8, fecha: "Jueves, 3 de Sept.", actividad: "Reflexión", responsable: "Pr. Frank", tiempo: "5 min." },
+            { id: 9, fecha: "Martes, 15 de Sept.", actividad: "Reflexión", responsable: "Pr. Charlie", tiempo: "5 min." },
+            { id: 10, fecha: "Miércoles, 30 de Sept.", actividad: "Reflexión", responsable: "P. Maicol", tiempo: "5 min." },
+            { id: 11, fecha: "Martes, 13 de Oct.", actividad: "Reflexión", responsable: "Pr. Frank", tiempo: "5 min." },
+            { id: 12, fecha: "Lunes, 26 de Oct.", actividad: "Reflexión", responsable: "Pr. Charlie", tiempo: "5 min." },
+            { id: 13, fecha: "Martes, 10 de Nov.", actividad: "Reflexión", responsable: "P. Maicol", tiempo: "5 min." },
+            { id: 14, fecha: "Lunes, 23 de Nov.", actividad: "Reflexión", responsable: "Pr. Frank", tiempo: "5 min." }
+        ];
+
+        let editMode = false;
+        let activeFilter = 'Todos';
+        let searchQuery = '';
+
+        // Renderizar la tabla con soporte móvil adaptativo
+        function renderTable() {
+            const tbody = document.getElementById('table-body');
+            tbody.innerHTML = '';
+
+            // Filtrar datos
+            const filteredData = agendaData.filter(item => {
+                const matchesResponsable = activeFilter === 'Todos' || item.responsable === activeFilter;
+                const matchesSearch = item.fecha.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                                      item.responsable.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                                      item.actividad.toLowerCase().includes(searchQuery.toLowerCase());
+                return matchesResponsable && matchesSearch;
+            });
+
+            // Actualizar totalizador
+            document.getElementById('stats-total').innerText = agendaData.length;
+
+            if (filteredData.length === 0) {
+                document.getElementById('empty-state').classList.remove('hidden');
+            } else {
+                document.getElementById('empty-state').classList.add('hidden');
+            }
+
+            filteredData.forEach(item => {
+                const tr = document.createElement('tr');
+                
+                // Clases adaptativas: Fila clásica en PC, tarjeta flotante en móvil
+                tr.className = "flex flex-col md:table-row p-4 md:p-0 bg-white md:bg-transparent rounded-xl border border-slate-100 md:border-0 md:border-b md:border-slate-100 shadow-sm md:shadow-none hover:bg-slate-50/50 transition-all";
+                
+                // Color badges personalizados por responsable
+                let badgeClass = "bg-slate-100 text-slate-700";
+                if (item.responsable.includes("Maicol")) {
+                    badgeClass = "bg-indigo-50 text-indigo-700 border border-indigo-100";
+                } else if (item.responsable.includes("Frank")) {
+                    badgeClass = "bg-teal-50 text-teal-700 border border-teal-100";
+                } else if (item.responsable.includes("Charlie")) {
+                    badgeClass = "bg-amber-50 text-amber-700 border border-amber-100";
+                }
+
+                if (editMode) {
+                    tr.innerHTML = `
+                        <!-- FECHA -->
+                        <td class="block md:table-cell py-1.5 md:py-3 px-0 md:px-6">
+                            <label class="mobile-label block md:hidden text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">Fecha</label>
+                            <input type="text" value="${item.fecha}" onchange="updateData(${item.id}, 'fecha', this.value)" class="w-full px-2.5 py-1.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                        </td>
+                        <!-- ACTIVIDAD -->
+                        <td class="block md:table-cell py-1.5 md:py-3 px-0 md:px-6">
+                            <label class="mobile-label block md:hidden text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">Actividad</label>
+                            <input type="text" value="${item.actividad}" onchange="updateData(${item.id}, 'actividad', this.value)" class="w-full px-2.5 py-1.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                        </td>
+                        <!-- RESPONSABLE -->
+                        <td class="block md:table-cell py-1.5 md:py-3 px-0 md:px-6">
+                            <label class="mobile-label block md:hidden text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">Responsable</label>
+                            <select onchange="updateData(${item.id}, 'responsable', this.value)" class="w-full px-2.5 py-1.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                                <option value="P. Maicol" ${item.responsable === 'P. Maicol' ? 'selected' : ''}>P. Maicol</option>
+                                <option value="Pr. Frank" ${item.responsable === 'Pr. Frank' ? 'selected' : ''}>Pr. Frank</option>
+                                <option value="Pr. Charlie" ${item.responsable === 'Pr. Charlie' ? 'selected' : ''}>Pr. Charlie</option>
+                            </select>
+                        </td>
+                        <!-- TIEMPO & ACCIÓN -->
+                        <td class="block md:table-cell py-1.5 md:py-3 px-0 md:px-6">
+                            <label class="mobile-label block md:hidden text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">Tiempo</label>
+                            <div class="flex items-center gap-2">
+                                <input type="text" value="${item.tiempo}" onchange="updateData(${item.id}, 'tiempo', this.value)" class="w-full px-2.5 py-1.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                                <button onclick="deleteRow(${item.id})" class="text-rose-500 hover:text-rose-700 p-2 rounded-lg hover:bg-rose-50 transition-all flex-shrink-0" title="Eliminar fila">
+                                    <i class="fa-solid fa-trash-can text-sm"></i>
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                } else {
+                    tr.innerHTML = `
+                        <!-- FECHA -->
+                        <td class="block md:table-cell py-1 md:py-4 px-0 md:px-6 text-sm font-bold md:font-semibold text-slate-800 md:text-slate-700">
+                            ${item.fecha}
+                        </td>
+                        <!-- ACTIVIDAD -->
+                        <td class="block md:table-cell py-1 md:py-4 px-0 md:px-6 text-xs sm:text-sm text-slate-600">
+                            <span class="mobile-label inline-block md:hidden text-[9px] font-bold text-slate-400 uppercase tracking-wider mr-1.5">Actividad:</span>
+                            ${item.actividad}
+                        </td>
+                        <!-- RESPONSABLE -->
+                        <td class="block md:table-cell py-1.5 md:py-4 px-0 md:px-6 text-sm">
+                            <span class="mobile-label inline-block md:hidden text-[9px] font-bold text-slate-400 uppercase tracking-wider mr-1.5">Responsable:</span>
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] sm:text-xs font-semibold ${badgeClass}">
+                                <span class="w-1.5 h-1.5 mr-1.5 rounded-full bg-current opacity-70"></span>
+                                ${item.responsable}
+                            </span>
+                        </td>
+                        <!-- TIEMPO -->
+                        <td class="block md:table-cell py-1 md:py-4 px-0 md:px-6 text-sm">
+                            <span class="mobile-label inline-block md:hidden text-[9px] font-bold text-slate-400 uppercase tracking-wider mr-1.5">Tiempo:</span>
+                            <span class="inline-flex items-center gap-1 text-slate-500 bg-slate-100/70 px-2 py-0.5 rounded-md text-[10px] sm:text-xs font-medium">
+                                <i class="fa-regular fa-clock text-[9px]"></i>
+                                ${item.tiempo}
+                            </span>
+                        </td>
+                    `;
+                }
+
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Activar/Desactivar Modo de Edición
+        function toggleEditMode() {
+            editMode = !editMode;
+            const btn = document.getElementById('btn-edit-mode');
+            const icon = document.getElementById('edit-icon');
+            const text = document.getElementById('edit-text');
+            const btnAdd = document.getElementById('btn-add-row');
+            
+            const title = document.getElementById('doc-title');
+            const subtitle = document.getElementById('doc-subtitle');
+            const notes = document.getElementById('doc-notes');
+
+            if (editMode) {
+                btn.className = "flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 transition-all text-emerald-700";
+                icon.className = "fa-solid fa-circle-check";
+                text.innerText = "Guardar";
+                btnAdd.classList.remove('hidden');
+                
+                title.setAttribute('contenteditable', 'true');
+                subtitle.setAttribute('contenteditable', 'true');
+                notes.setAttribute('contenteditable', 'true');
+                title.classList.add('bg-slate-50', 'ring-2', 'ring-indigo-500/20');
+                subtitle.classList.add('bg-slate-50', 'ring-2', 'ring-indigo-500/20');
+                notes.classList.add('bg-slate-50', 'ring-2', 'ring-indigo-500/20');
+            } else {
+                btn.className = "flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 border border-slate-700 hover:bg-slate-700 transition-all text-indigo-400";
+                icon.className = "fa-solid fa-pen-to-square";
+                text.innerText = "Editar";
+                btnAdd.classList.add('hidden');
+                
+                title.setAttribute('contenteditable', 'false');
+                subtitle.setAttribute('contenteditable', 'false');
+                notes.setAttribute('contenteditable', 'false');
+                title.classList.remove('bg-slate-50', 'ring-2', 'ring-indigo-500/20');
+                subtitle.classList.remove('bg-slate-50', 'ring-2', 'ring-indigo-500/20');
+                notes.classList.remove('bg-slate-50', 'ring-2', 'ring-indigo-500/20');
+            }
+
+            renderTable();
+        }
+
+        // Actualizar datos editados
+        function updateData(id, field, value) {
+            const index = agendaData.findIndex(item => item.id === id);
+            if (index !== -1) {
+                agendaData[index][field] = value;
+            }
+        }
+
+        // Agregar nueva fila
+        function addNewRow() {
+            const nextId = agendaData.length > 0 ? Math.max(...agendaData.map(i => i.id)) + 1 : 1;
+            agendaData.push({
+                id: nextId,
+                fecha: "Nuevo Día, 00 de Mes.",
+                actividad: "Reflexión",
+                responsable: "P. Maicol",
+                tiempo: "5 min."
+            });
+            renderTable();
+        }
+
+        // Eliminar fila
+        function deleteRow(id) {
+            agendaData = agendaData.filter(item => item.id !== id);
+            renderTable();
+        }
+
+        // Búsqueda de texto
+        function filterTable(val) {
+            searchQuery = val;
+            renderTable();
+        }
+
+        // Filtro rápido por responsable
+        function filterResponsable(resp) {
+            activeFilter = resp;
+            renderTable();
+        }
+
+        // Mostrar fecha actual formateada de forma dinámica
+        function updateCurrentDate() {
+            const dateTextEl = document.getElementById('current-date-text');
+            if (dateTextEl) {
+                const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                const today = new Date();
+                let formattedDate = today.toLocaleDateString('es-ES', options);
+                // Capitalizar primera letra para mejor legibilidad (ej. "Viernes, 5 de junio...")
+                formattedDate = formattedDate.charAt(0).toUpperCase() + formattedDate.slice(1);
+                dateTextEl.innerText = formattedDate;
+            }
+        }
+
+        // Disparar Impresión nativa del Navegador (Guardar como PDF)
+        function triggerPrint() {
+            if (editMode) {
+                toggleEditMode();
+            }
+            setTimeout(() => {
+                window.print();
+            }, 300);
+        }
+
+        // Inicializar en carga
+        window.onload = function() {
+            updateCurrentDate();
+            renderTable();
+        };
+    </script>
+</body>
+</html>
